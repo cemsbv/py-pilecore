@@ -460,8 +460,8 @@ class SingleClusterResult:
 
         Returns
         -------
-        axes:
-            The `Axes` object where the data was plotted on.
+        fig:
+            The `Figure` containing the labelled CPT locations.
         """
 
         # Create axes objects if not provided
@@ -478,7 +478,7 @@ class SingleClusterResult:
 
         # plot cpt
         xy = list(zip(*self.coordinates))
-        axes = axes.scatter(x=xy[0], y=xy[1], color="grey")
+        axes.scatter(x=xy[0], y=xy[1], color="grey")
 
         # add labels (cpt names) to map
         for x, y, label in zip(xy[0], xy[1], self.cpt_names):
