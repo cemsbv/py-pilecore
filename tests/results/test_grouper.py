@@ -6,6 +6,7 @@ from pygef.common import Location
 
 from pypilecore.results import GrouperResults, MultiCPTCompressionBearingResults
 from pypilecore.results.cases_grouper_results import CasesGrouperResults
+from pypilecore.results.grouper_result import SingleClusterResult
 from pypilecore.results.soil_properties import SoilProperties
 
 
@@ -53,6 +54,25 @@ def test_grouper_results(
     _map = result.map(pile_tip_level_nap=-15)
     assert isinstance(_map, plt.Figure)
     plt.close("all")
+
+
+def test_single_cluster_map(mock_group_cpts_response: dict) -> None:
+    cluster = SingleClusterResult.from_api_response(
+        mock_group_cpts_response["sub_groups"][0], pile_load_uls=100
+    )
+
+    figure = cluster.map()
+    try:
+        axes = figure.axes[0]
+        np.testing.assert_allclose(
+            axes.collections[0].get_offsets(), cluster.coordinates
+        )
+        assert [label.get_text() for label in axes.texts] == cluster.cpt_names
+        np.testing.assert_allclose(
+            [label.xy for label in axes.texts], cluster.coordinates
+        )
+    finally:
+        plt.close(figure)
 
 
 def test_grouper_results_max_bearing(
