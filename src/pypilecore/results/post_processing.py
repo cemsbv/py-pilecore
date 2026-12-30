@@ -513,6 +513,7 @@ class MaxBearingResults:
         show_delaunay_vertices: bool = True,
         show_voronoi_vertices: bool = False,
         figsize: Tuple[int, int] | None = None,
+        show_capacity: bool = False,
         **kwargs: Any,
     ) -> plt.Figure:
         """
@@ -545,6 +546,8 @@ class MaxBearingResults:
         show_voronoi_vertices
             default is False
             Add voronoi vertices to the figure
+        show_capacity
+            Label points with net bearing capacity in kN instead of CPT names.
         figsize:
             Size of the activate figure, as the `plt.figure()` argument.
         **kwargs:
@@ -618,13 +621,18 @@ class MaxBearingResults:
                 point_size=0.0,
             )
 
-        # add the cpt names
+        # Label points using the same rows as the selected pile tip level.
         axes.scatter(
             df["x"],
             df["y"],
             c=["green" if val else "red" for val in df["valid"]],
         )
-        for label, x, y in zip(df["test_id"], df["x"], df["y"]):
+        labels = (
+            df["R_c_d_net"].map(lambda value: f"{value:g} kN")
+            if show_capacity
+            else df["test_id"]
+        )
+        for label, x, y in zip(labels, df["x"], df["y"]):
             axes.annotate(label, xy=(x, y), xytext=(3, 3), textcoords="offset points")
         axes.set_xlabel("X")
         axes.set_ylabel("Y")
