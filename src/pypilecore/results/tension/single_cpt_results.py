@@ -45,9 +45,9 @@ class CPTTensionResultsTable:
     R_t_mob: NDArray[np.float64]
     """The mobilisation of the shaft bearing capacity [kN]."""
     k_v_b: NDArray[np.float64]
-    """The 1-dimensional stiffness modulus at pile bottom [kN/mm]."""
+    """The 1-dimensional stiffness modulus at pile bottom [kN/m]."""
     k_v_1: NDArray[np.float64]
-    """The 1-dimensional stiffness modulus at pile head [MN/mm]."""
+    """The 1-dimensional stiffness modulus at pile head [kN/m]."""
     q_s_max_mean: NDArray[np.float64]
     """The computational value of shaft friction [MPa]."""
     s_e: NDArray[np.float64]

@@ -11,6 +11,7 @@ from pypilecore.results.result_definitions import (
     CPTGroupResultDefinition,
     CPTResultDefinition,
 )
+from pypilecore.results.tension.single_cpt_results import CPTTensionResultsTable
 from pypilecore.results.typing import LikeMultiCPTResults
 
 
@@ -88,6 +89,14 @@ class CasesMultiCPTBearingResults:
                         )
                     except AttributeError:
                         continue
+
+                    # Tension returns stiffness in kN/m. The shared plots use
+                    # MN/m, which compression results already provide.
+                    if isinstance(cpt_results.table, CPTTensionResultsTable) and (
+                        result_definition
+                        in (CPTResultDefinition.k_v_b, CPTResultDefinition.k_v_1)
+                    ):
+                        result_values = result_values / 1000
 
                     for idx, ptl_nap in enumerate(cpt_results.table.pile_tip_level_nap):
                         self._cpt_results_table.add_entry(
