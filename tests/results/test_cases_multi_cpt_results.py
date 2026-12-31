@@ -1,9 +1,48 @@
 from typing import Any, Type
 
+import numpy as np
 import pytest
 from pygef.common import Location
 
 from pypilecore.results.cases_multi_cpt_results import CasesMultiCPTBearingResults
+from pypilecore.results.tension.multi_cpt_results import MultiCPTTensionBearingResults
+
+
+@pytest.mark.parametrize("name", ["k_v_1", "k_v_b"])
+def test_tension_stiffness_in_plot_table(
+    name: str, mock_multi_cpt_tension_response: dict, mock_results_passover: dict
+) -> None:
+    tension = MultiCPTTensionBearingResults.from_api_response(
+        mock_multi_cpt_tension_response, mock_results_passover
+    )
+    locations = {
+        test_id: Location(srs_name="RD", **cpt["location"])
+        for test_id, cpt in mock_results_passover.items()
+    }
+    table = tension.cpt_results.results[0].table
+    original = getattr(table, name).copy()
+    cases = CasesMultiCPTBearingResults({"tension": tension}, locations)
+    df = cases.cpt_results_table.to_pandas()
+    stiffness = df.loc[df["result_name"] == name]
+
+    assert set(stiffness["result_unit"]) == {"MN/m"}
+    np.testing.assert_allclose(stiffness["result"], original / 1000)
+    np.testing.assert_equal(getattr(table, name), original)
+
+
+@pytest.mark.parametrize("name", ["k_v_1", "k_v_b"])
+def test_compression_stiffness_already_in_mn_per_m(
+    name: str, mock_cases_multi_cpt_bearing_results: CasesMultiCPTBearingResults
+) -> None:
+    cases = mock_cases_multi_cpt_bearing_results
+    df = cases.cpt_results_table.to_pandas()
+    cpt = cases.multicpt_bearing_results[0].cpt_results.results[0]
+    stiffness = df.loc[
+        (df["case_name"] == cases.cases[0])
+        & (df["test_id"] == cpt.soil_properties.test_id)
+        & (df["result_name"] == name)
+    ]
+    np.testing.assert_allclose(stiffness["result"], getattr(cpt.table, name))
 
 
 def test_cases_multi_cpt_results_init_valid_input(
